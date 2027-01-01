@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNSHIT - Total Collection</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f6;
+      color: #1a1a1a;
+    }
+
+    header {
+      background: #111;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+
+    .cart-badge {
+      background: #d84e55;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .title {
+      margin-bottom: 20px;
+      font-size: 26px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #eaeaea;
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: bold;
+      color: #d84e55;
+    }
+
+    .sizes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .btn-cart {
+      width: 100%;
+      margin-top: auto;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+      background: #111;
+      color: #fff;
+    }
+
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>UNSHIT</h1>
+    <div class="cart-badge" id="cartCount">Cart: 0</div>
+  </header>
+
+  <main class="container">
+    <h2 class="title">Total Collection</h2>
+    <div class="grid" id="shoesGrid"></div>
+  </main>
+
+  <script>
+    const shoes = [
+      { id: 1, name: "UNSHIT Crimson Force", price: 2499, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" },
+      { id: 2, name: "UNSHIT Urban Suede", price: 2799, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85" },
+      { id: 3, name: "UNSHIT Volt Pulse", price: 2999, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=700&q=85" },
+      { id: 4, name: "UNSHIT Court White", price: 2199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=700&q=85" },
+      { id: 5, name: "UNSHIT Cloud Pastel", price: 3399, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=85" },
+      { id: 6, name: "UNSHIT ColorBlock Retro", price: 2299, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=85" },
+      { id: 7, name: "UNSHIT Skate Orange", price: 2099, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=700&q=85" },
+      { id: 8, name: "UNSHIT Pace Grey", price: 2599, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=700&q=85" },
+      { id: 9, name: "UNSHIT Sprint Mono", price: 2899, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=700&q=85" },
+      { id: 10, name: "UNSHIT Hi-Top Classic", price: 3199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=700&q=85" },
+      { id: 11, name: "UNSHIT Street Heritage", price: 1999, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=700&q=85" },
+      { id: 12, name: "UNSHIT Boost Stealth", price: 3599, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=700&q=85" },
+      { id: 13, name: "UNSHIT Glide Knit", price: 2399, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1608231387042-66d1773070a8?auto=format&fit=crop&w=700&q=85" },
+      { id: 14, name: "UNSHIT Pulse Jordan", price: 3899, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=700&q=85" },
+      { id: 15, name: "UNSHIT Aero Cream", price: 3099, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=700&q=85" },
+      { id: 16, name: "UNSHIT Wave Runner", price: 2699, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=700&q=85" },
+      { id: 17, name: "UNSHIT Edge High", price: 1949, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1607522370275-f14237abe5af?auto=format&fit=crop&w=700&q=85" },
+      { id: 18, name: "UNSHIT Trail Pro", price: 3299, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1562183241-b937e95585b6?auto=format&fit=crop&w=700&q=85" },
+      { id: 19, name: "UNSHIT Max Onyx", price: 3699, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=700&q=85" },
+      { id: 20, name: "UNSHIT Drift Daily", price: 2149, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&w=700&q=85" },
+      { id: 21, name: "UNSHIT Luxe Dunk", price: 4199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=700&q=85" },
+      { id: 22, name: "UNSHIT Studio Low", price: 2849, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=700&q=85" },
+      { id: 23, name: "UNSHIT Dash Tempo", price: 1899, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&w=700&q=85" },
+      { id: 24, name: "UNSHIT Zero Gravity", price: 2749, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=700&q=85" },
+      { id: 25, name: "UNSHIT Neon Boost", price: 3499, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=700&q=85" },
+      { id: 26, name: "UNSHIT Slate Air", price: 3199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=700&q=85" },
+      { id: 27, name: "UNSHIT Cyber Red", price: 3799, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=700&q=85" },
+      { id: 28, name: "UNSHIT Mint Street", price: 2699, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=700&q=85" },
+      { id: 29, name: "UNSHIT Phantom Black", price: 3999, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=700&q=85" },
+      { id: 30, name: "UNSHIT Apex Cloud", price: 4299, sizes: [7, 8, 9, 10, 11], img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=700&q=85" }
+    ];
+
+    let cart = 0;
+    const shoesGrid = document.getElementById("shoesGrid");
+    const cartCount = document.getElementById("cartCount");
+
+    shoes.forEach((shoe) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${shoe.img}" alt="${shoe.name}" loading="lazy">
+        <h3>${shoe.name}</h3>
+        <div class="price">INR ${shoe.price.toLocaleString("en-IN")}</div>
+        <div class="sizes">
+          ${shoe.sizes.map((s, idx) => `<button type="button" class="size-btn ${idx === 0 ? "active" : ""}">${s}</button>`).join("")}
+        </div>
+        <button type="button" class="btn-cart">Add to Cart</button>
+      `;
+      shoesGrid.appendChild(card);
+    });
+
+    shoesGrid.addEventListener("click", (e) => {
+      if (e.target.classList.contains("size-btn")) {
+        const parent = e.target.parentElement;
+        parent.querySelectorAll(".size-btn").forEach((btn) => btn.classList.remove("active"));
+        e.target.classList.add("active");
+      }
+
+      if (e.target.classList.contains("btn-cart")) {
+        cart += 1;
+        cartCount.textContent = `Cart: +${cart}`;
+      }
+    });
+  </script>
+</body>
+</html>
