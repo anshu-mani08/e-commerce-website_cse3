@@ -1,6 +1,6 @@
 # UNSHIT 👟
 
-A responsive shoe catalog web page built using HTML, CSS, and JavaScript. This project displays a 30-item sneaker collection with size selection and an increment-only cart counter.
+A responsive shoe catalog web page built using HTML, CSS. This project displays a 30-item sneaker collection with size selection and an increment-only cart counter.
 
 ## 🛠️ Technologies Used
 
