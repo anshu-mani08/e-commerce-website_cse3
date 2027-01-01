@@ -15,6 +15,7 @@
     body {
       background: #f4f4f6;
       color: #1a1a1a;
+      counter-reset: cart-count;
     }
 
     header {
@@ -43,6 +44,10 @@
       border-radius: 8px;
       font-weight: bold;
       font-size: 14px;
+    }
+
+    .cart-badge::after {
+      content: "0";
     }
 
     .container {
@@ -92,7 +97,11 @@
       flex-wrap: wrap;
     }
 
-    .size-btn {
+    .size-radio {
+      display: none;
+    }
+
+    .size-label {
       border: 1px solid #ccc;
       background: #fff;
       padding: 5px 10px;
@@ -101,23 +110,49 @@
       cursor: pointer;
     }
 
-    .size-btn.active {
+    .size-radio:checked + .size-label {
       background: #111;
       color: #fff;
       border-color: #111;
+    }
+
+    .cart-check {
+      display: none;
     }
 
     .btn-cart {
       width: 100%;
       margin-top: auto;
       padding: 10px;
-      border: none;
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
       font-size: 13px;
       background: #111;
       color: #fff;
+      text-align: center;
+      display: block;
+    }
+
+    .cart-check:checked + .btn-cart {
+      background: #2e7d32;
+    }
+
+    .cart-check:checked + .btn-cart::after {
+      content: " (+1)";
+    }
+
+    /* CSS-only increment on checked items using sibling/has fallback */
+    body:has(.cart-check:checked) .cart-badge::after {
+      content: none;
+    }
+
+    .card:has(.cart-check:checked) {
+      counter-increment: cart-count;
+    }
+
+    body:has(.cart-check:checked) .cart-badge::after {
+      content: "+" counter(cart-count);
     }
 
     @media (max-width: 1024px) {
@@ -137,79 +172,30 @@
 
   <header>
     <h1>UNSHIT</h1>
-    <div class="cart-badge" id="cartCount">Cart: 0</div>
+    <div class="cart-badge">Cart: </div>
   </header>
 
   <main class="container">
     <h2 class="title">Total Collection</h2>
-    <div class="grid" id="shoesGrid"></div>
-  </main>
-
-  <script>
-    const shoes = [
-      { id: 1, name: "UNSHIT Crimson Force", price: 2499, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" },
-      { id: 2, name: "UNSHIT Urban Suede", price: 2799, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85" },
-      { id: 3, name: "UNSHIT Volt Pulse", price: 2999, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=700&q=85" },
-      { id: 4, name: "UNSHIT Court White", price: 2199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=700&q=85" },
-      { id: 5, name: "UNSHIT Cloud Pastel", price: 3399, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=85" },
-      { id: 6, name: "UNSHIT ColorBlock Retro", price: 2299, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=85" },
-      { id: 7, name: "UNSHIT Skate Orange", price: 2099, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=700&q=85" },
-      { id: 8, name: "UNSHIT Pace Grey", price: 2599, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=700&q=85" },
-      { id: 9, name: "UNSHIT Sprint Mono", price: 2899, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=700&q=85" },
-      { id: 10, name: "UNSHIT Hi-Top Classic", price: 3199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=700&q=85" },
-      { id: 11, name: "UNSHIT Street Heritage", price: 1999, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=700&q=85" },
-      { id: 12, name: "UNSHIT Boost Stealth", price: 3599, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=700&q=85" },
-      { id: 13, name: "UNSHIT Glide Knit", price: 2399, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1608231387042-66d1773070a8?auto=format&fit=crop&w=700&q=85" },
-      { id: 14, name: "UNSHIT Pulse Jordan", price: 3899, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=700&q=85" },
-      { id: 15, name: "UNSHIT Aero Cream", price: 3099, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=700&q=85" },
-      { id: 16, name: "UNSHIT Wave Runner", price: 2699, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=700&q=85" },
-      { id: 17, name: "UNSHIT Edge High", price: 1949, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1607522370275-f14237abe5af?auto=format&fit=crop&w=700&q=85" },
-      { id: 18, name: "UNSHIT Trail Pro", price: 3299, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1562183241-b937e95585b6?auto=format&fit=crop&w=700&q=85" },
-      { id: 19, name: "UNSHIT Max Onyx", price: 3699, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=700&q=85" },
-      { id: 20, name: "UNSHIT Drift Daily", price: 2149, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&w=700&q=85" },
-      { id: 21, name: "UNSHIT Luxe Dunk", price: 4199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=700&q=85" },
-      { id: 22, name: "UNSHIT Studio Low", price: 2849, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=700&q=85" },
-      { id: 23, name: "UNSHIT Dash Tempo", price: 1899, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&w=700&q=85" },
-      { id: 24, name: "UNSHIT Zero Gravity", price: 2749, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=700&q=85" },
-      { id: 25, name: "UNSHIT Neon Boost", price: 3499, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=700&q=85" },
-      { id: 26, name: "UNSHIT Slate Air", price: 3199, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=700&q=85" },
-      { id: 27, name: "UNSHIT Cyber Red", price: 3799, sizes: [8, 9, 10, 11], img: "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=700&q=85" },
-      { id: 28, name: "UNSHIT Mint Street", price: 2699, sizes: [6, 7, 8, 9], img: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=700&q=85" },
-      { id: 29, name: "UNSHIT Phantom Black", price: 3999, sizes: [7, 8, 9, 10], img: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=700&q=85" },
-      { id: 30, name: "UNSHIT Apex Cloud", price: 4299, sizes: [7, 8, 9, 10, 11], img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=700&q=85" }
-    ];
-
-    let cart = 0;
-    const shoesGrid = document.getElementById("shoesGrid");
-    const cartCount = document.getElementById("cartCount");
-
-    shoes.forEach((shoe) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `
-        <img src="${shoe.img}" alt="${shoe.name}" loading="lazy">
-        <h3>${shoe.name}</h3>
-        <div class="price">INR ${shoe.price.toLocaleString("en-IN")}</div>
-        <div class="sizes">
-          ${shoe.sizes.map((s, idx) => `<button type="button" class="size-btn ${idx === 0 ? "active" : ""}">${s}</button>`).join("")}
-        </div>
-        <button type="button" class="btn-cart">Add to Cart</button>
-      `;
-      shoesGrid.appendChild(card);
-    });
-
-    shoesGrid.addEventListener("click", (e) => {
-      if (e.target.classList.contains("size-btn")) {
-        const parent = e.target.parentElement;
-        parent.querySelectorAll(".size-btn").forEach((btn) => btn.classList.remove("active"));
-        e.target.classList.add("active");
-      }
-
-      if (e.target.classList.contains("btn-cart")) {
-        cart += 1;
-        cartCount.textContent = `Cart: +${cart}`;
-      }
-    });
-  </script>
-</body>
-</html>
+    <div class="grid">
+      <div class="card"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Crimson Force" loading="lazy"><h3>UNSHIT Crimson Force</h3><div class="price">INR 2,499</div><div class="sizes"><input class="size-radio" type="radio" name="s1" id="s1-7" checked><label class="size-label" for="s1-7">7</label><input class="size-radio" type="radio" name="s1" id="s1-8"><label class="size-label" for="s1-8">8</label><input class="size-radio" type="radio" name="s1" id="s1-9"><label class="size-label" for="s1-9">9</label><input class="size-radio" type="radio" name="s1" id="s1-10"><label class="size-label" for="s1-10">10</label></div><input class="cart-check" type="checkbox" id="c1"><label class="btn-cart" for="c1">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Urban Suede" loading="lazy"><h3>UNSHIT Urban Suede</h3><div class="price">INR 2,799</div><div class="sizes"><input class="size-radio" type="radio" name="s2" id="s2-7" checked><label class="size-label" for="s2-7">7</label><input class="size-radio" type="radio" name="s2" id="s2-8"><label class="size-label" for="s2-8">8</label><input class="size-radio" type="radio" name="s2" id="s2-9"><label class="size-label" for="s2-9">9</label><input class="size-radio" type="radio" name="s2" id="s2-10"><label class="size-label" for="s2-10">10</label></div><input class="cart-check" type="checkbox" id="c2"><label class="btn-cart" for="c2">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Volt Pulse" loading="lazy"><h3>UNSHIT Volt Pulse</h3><div class="price">INR 2,999</div><div class="sizes"><input class="size-radio" type="radio" name="s3" id="s3-6" checked><label class="size-label" for="s3-6">6</label><input class="size-radio" type="radio" name="s3" id="s3-7"><label class="size-label" for="s3-7">7</label><input class="size-radio" type="radio" name="s3" id="s3-8"><label class="size-label" for="s3-8">8</label><input class="size-radio" type="radio" name="s3" id="s3-9"><label class="size-label" for="s3-9">9</label></div><input class="cart-check" type="checkbox" id="c3"><label class="btn-cart" for="c3">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Court White" loading="lazy"><h3>UNSHIT Court White</h3><div class="price">INR 2,199</div><div class="sizes"><input class="size-radio" type="radio" name="s4" id="s4-7" checked><label class="size-label" for="s4-7">7</label><input class="size-radio" type="radio" name="s4" id="s4-8"><label class="size-label" for="s4-8">8</label><input class="size-radio" type="radio" name="s4" id="s4-9"><label class="size-label" for="s4-9">9</label><input class="size-radio" type="radio" name="s4" id="s4-10"><label class="size-label" for="s4-10">10</label></div><input class="cart-check" type="checkbox" id="c4"><label class="btn-cart" for="c4">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Cloud Pastel" loading="lazy"><h3>UNSHIT Cloud Pastel</h3><div class="price">INR 3,399</div><div class="sizes"><input class="size-radio" type="radio" name="s5" id="s5-7" checked><label class="size-label" for="s5-7">7</label><input class="size-radio" type="radio" name="s5" id="s5-8"><label class="size-label" for="s5-8">8</label><input class="size-radio" type="radio" name="s5" id="s5-9"><label class="size-label" for="s5-9">9</label><input class="size-radio" type="radio" name="s5" id="s5-10"><label class="size-label" for="s5-10">10</label></div><input class="cart-check" type="checkbox" id="c5"><label class="btn-cart" for="c5">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=85" alt="UNSHIT ColorBlock Retro" loading="lazy"><h3>UNSHIT ColorBlock Retro</h3><div class="price">INR 2,299</div><div class="sizes"><input class="size-radio" type="radio" name="s6" id="s6-6" checked><label class="size-label" for="s6-6">6</label><input class="size-radio" type="radio" name="s6" id="s6-7"><label class="size-label" for="s6-7">7</label><input class="size-radio" type="radio" name="s6" id="s6-8"><label class="size-label" for="s6-8">8</label><input class="size-radio" type="radio" name="s6" id="s6-9"><label class="size-label" for="s6-9">9</label></div><input class="cart-check" type="checkbox" id="c6"><label class="btn-cart" for="c6">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Skate Orange" loading="lazy"><h3>UNSHIT Skate Orange</h3><div class="price">INR 2,099</div><div class="sizes"><input class="size-radio" type="radio" name="s7" id="s7-7" checked><label class="size-label" for="s7-7">7</label><input class="size-radio" type="radio" name="s7" id="s7-8"><label class="size-label" for="s7-8">8</label><input class="size-radio" type="radio" name="s7" id="s7-9"><label class="size-label" for="s7-9">9</label><input class="size-radio" type="radio" name="s7" id="s7-10"><label class="size-label" for="s7-10">10</label></div><input class="cart-check" type="checkbox" id="c7"><label class="btn-cart" for="c7">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Pace Grey" loading="lazy"><h3>UNSHIT Pace Grey</h3><div class="price">INR 2,599</div><div class="sizes"><input class="size-radio" type="radio" name="s8" id="s8-8" checked><label class="size-label" for="s8-8">8</label><input class="size-radio" type="radio" name="s8" id="s8-9"><label class="size-label" for="s8-9">9</label><input class="size-radio" type="radio" name="s8" id="s8-10"><label class="size-label" for="s8-10">10</label><input class="size-radio" type="radio" name="s8" id="s8-11"><label class="size-label" for="s8-11">11</label></div><input class="cart-check" type="checkbox" id="c8"><label class="btn-cart" for="c8">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Sprint Mono" loading="lazy"><h3>UNSHIT Sprint Mono</h3><div class="price">INR 2,899</div><div class="sizes"><input class="size-radio" type="radio" name="s9" id="s9-7" checked><label class="size-label" for="s9-7">7</label><input class="size-radio" type="radio" name="s9" id="s9-8"><label class="size-label" for="s9-8">8</label><input class="size-radio" type="radio" name="s9" id="s9-9"><label class="size-label" for="s9-9">9</label><input class="size-radio" type="radio" name="s9" id="s9-10"><label class="size-label" for="s9-10">10</label></div><input class="cart-check" type="checkbox" id="c9"><label class="btn-cart" for="c9">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Hi-Top Classic" loading="lazy"><h3>UNSHIT Hi-Top Classic</h3><div class="price">INR 3,199</div><div class="sizes"><input class="size-radio" type="radio" name="s10" id="s10-7" checked><label class="size-label" for="s10-7">7</label><input class="size-radio" type="radio" name="s10" id="s10-8"><label class="size-label" for="s10-8">8</label><input class="size-radio" type="radio" name="s10" id="s10-9"><label class="size-label" for="s10-9">9</label><input class="size-radio" type="radio" name="s10" id="s10-10"><label class="size-label" for="s10-10">10</label></div><input class="cart-check" type="checkbox" id="c10"><label class="btn-cart" for="c10">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Street Heritage" loading="lazy"><h3>UNSHIT Street Heritage</h3><div class="price">INR 1,999</div><div class="sizes"><input class="size-radio" type="radio" name="s11" id="s11-6" checked><label class="size-label" for="s11-6">6</label><input class="size-radio" type="radio" name="s11" id="s11-7"><label class="size-label" for="s11-7">7</label><input class="size-radio" type="radio" name="s11" id="s11-8"><label class="size-label" for="s11-8">8</label><input class="size-radio" type="radio" name="s11" id="s11-9"><label class="size-label" for="s11-9">9</label></div><input class="cart-check" type="checkbox" id="c11"><label class="btn-cart" for="c11">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Boost Stealth" loading="lazy"><h3>UNSHIT Boost Stealth</h3><div class="price">INR 3,599</div><div class="sizes"><input class="size-radio" type="radio" name="s12" id="s12-7" checked><label class="size-label" for="s12-7">7</label><input class="size-radio" type="radio" name="s12" id="s12-8"><label class="size-label" for="s12-8">8</label><input class="size-radio" type="radio" name="s12" id="s12-9"><label class="size-label" for="s12-9">9</label><input class="size-radio" type="radio" name="s12" id="s12-10"><label class="size-label" for="s12-10">10</label></div><input class="cart-check" type="checkbox" id="c12"><label class="btn-cart" for="c12">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1608231387042-66d1773070a8?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Glide Knit" loading="lazy"><h3>UNSHIT Glide Knit</h3><div class="price">INR 2,399</div><div class="sizes"><input class="size-radio" type="radio" name="s13" id="s13-7" checked><label class="size-label" for="s13-7">7</label><input class="size-radio" type="radio" name="s13" id="s13-8"><label class="size-label" for="s13-8">8</label><input class="size-radio" type="radio" name="s13" id="s13-9"><label class="size-label" for="s13-9">9</label><input class="size-radio" type="radio" name="s13" id="s13-10"><label class="size-label" for="s13-10">10</label></div><input class="cart-check" type="checkbox" id="c13"><label class="btn-cart" for="c13">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Pulse Jordan" loading="lazy"><h3>UNSHIT Pulse Jordan</h3><div class="price">INR 3,899</div><div class="sizes"><input class="size-radio" type="radio" name="s14" id="s14-8" checked><label class="size-label" for="s14-8">8</label><input class="size-radio" type="radio" name="s14" id="s14-9"><label class="size-label" for="s14-9">9</label><input class="size-radio" type="radio" name="s14" id="s14-10"><label class="size-label" for="s14-10">10</label><input class="size-radio" type="radio" name="s14" id="s14-11"><label class="size-label" for="s14-11">11</label></div><input class="cart-check" type="checkbox" id="c14"><label class="btn-cart" for="c14">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Aero Cream" loading="lazy"><h3>UNSHIT Aero Cream</h3><div class="price">INR 3,099</div><div class="sizes"><input class="size-radio" type="radio" name="s15" id="s15-7" checked><label class="size-label" for="s15-7">7</label><input class="size-radio" type="radio" name="s15" id="s15-8"><label class="size-label" for="s15-8">8</label><input class="size-radio" type="radio" name="s15" id="s15-9"><label class="size-label" for="s15-9">9</label><input class="size-radio" type="radio" name="s15" id="s15-10"><label class="size-label" for="s15-10">10</label></div><input class="cart-check" type="checkbox" id="c15"><label class="btn-cart" for="c15">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Wave Runner" loading="lazy"><h3>UNSHIT Wave Runner</h3><div class="price">INR 2,699</div><div class="sizes"><input class="size-radio" type="radio" name="s16" id="s16-7" checked><label class="size-label" for="s16-7">7</label><input class="size-radio" type="radio" name="s16" id="s16-8"><label class="size-label" for="s16-8">8</label><input class="size-radio" type="radio" name="s16" id="s16-9"><label class="size-label" for="s16-9">9</label><input class="size-radio" type="radio" name="s16" id="s16-10"><label class="size-label" for="s16-10">10</label></div><input class="cart-check" type="checkbox" id="c16"><label class="btn-cart" for="c16">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1607522370275-f14237abe5af?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Edge High" loading="lazy"><h3>UNSHIT Edge High</h3><div class="price">INR 1,949</div><div class="sizes"><input class="size-radio" type="radio" name="s17" id="s17-6" checked><label class="size-label" for="s17-6">6</label><input class="size-radio" type="radio" name="s17" id="s17-7"><label class="size-label" for="s17-7">7</label><input class="size-radio" type="radio" name="s17" id="s17-8"><label class="size-label" for="s17-8">8</label><input class="size-radio" type="radio" name="s17" id="s17-9"><label class="size-label" for="s17-9">9</label></div><input class="cart-check" type="checkbox" id="c17"><label class="btn-cart" for="c17">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1562183241-b937e95585b6?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Trail Pro" loading="lazy"><h3>UNSHIT Trail Pro</h3><div class="price">INR 3,299</div><div class="sizes"><input class="size-radio" type="radio" name="s18" id="s18-8" checked><label class="size-label" for="s18-8">8</label><input class="size-radio" type="radio" name="s18" id="s18-9"><label class="size-label" for="s18-9">9</label><input class="size-radio" type="radio" name="s18" id="s18-10"><label class="size-label" for="s18-10">10</label><input class="size-radio" type="radio" name="s18" id="s18-11"><label class="size-label" for="s18-11">11</label></div><input class="cart-check" type="checkbox" id="c18"><label class="btn-cart" for="c18">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Max Onyx" loading="lazy"><h3>UNSHIT Max Onyx</h3><div class="price">INR 3,699</div><div class="sizes"><input class="size-radio" type="radio" name="s19" id="s19-7" checked><label class="size-label" for="s19-7">7</label><input class="size-radio" type="radio" name="s19" id="s19-8"><label class="size-label" for="s19-8">8</label><input class="size-radio" type="radio" name="s19" id="s19-9"><label class="size-label" for="s19-9">9</label><input class="size-radio" type="radio" name="s19" id="s19-10"><label class="size-label" for="s19-10">10</label></div><input class="cart-check" type="checkbox" id="c19"><label class="btn-cart" for="c19">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Drift Daily" loading="lazy"><h3>UNSHIT Drift Daily</h3><div class="price">INR 2,149</div><div class="sizes"><input class="size-radio" type="radio" name="s20" id="s20-7" checked><label class="size-label" for="s20-7">7</label><input class="size-radio" type="radio" name="s20" id="s20-8"><label class="size-label" for="s20-8">8</label><input class="size-radio" type="radio" name="s20" id="s20-9"><label class="size-label" for="s20-9">9</label><input class="size-radio" type="radio" name="s20" id="s20-10"><label class="size-label" for="s20-10">10</label></div><input class="cart-check" type="checkbox" id="c20"><label class="btn-cart" for="c20">Add to Cart</label></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=700&q=85" alt="UNSHIT Luxe Dunk" loading="lazy"><h3>UNSHIT Luxe Dunk</h3><div class="price">INR 4,199</div><div class="sizes"><input class="size-radio" type="radio" name="s21" id="s21-7" checked><label class="size-label" for="s21-7">7</label><input class="size-radio" type="radio" name="s21" id="s21-8"><label class="size-label" for="s21-8">8</label><input class="size-radio" type="radio" name="s21" id="s21-9"><label class="size-label" for="s21-9">9</label><input
