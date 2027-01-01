@@ -6,7 +6,7 @@ A responsive shoe catalog web page built using HTML, CSS, and JavaScript. This p
 
 * HTML5
 * CSS3
-* JavaScript
+
 
 ## 📂 Project Structure
 
